@@ -20,7 +20,7 @@ This prototype demonstrates a retrieval-augmented generation (RAG) assistant des
 git clone https://github.com/atharvasathaye/MVP-Chatbot.git
 cd MVP-Chatbot
 python -m venv .venv
-.venv/Scripts/activate
+.venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
 # Add OpenAI API key
@@ -31,6 +31,8 @@ uvicorn main:app --reload --port 8000
 ```
 
 Requires Python 3.11+ and an OpenAI API key.
+
+The page templates (`templates/salud_site.html`, `templates/manage.html`) and the knowledge file (`knowledge/billing_notes.txt`) are not in this repo, so the server starts but the pages and retrieval need those files added first. Without the knowledge file the assistant answers with no retrieved context.
 
 ## Tech Stack
 

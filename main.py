@@ -134,13 +134,13 @@ def embed_texts(texts: List[str]) -> List[List[float]]:
             resp = client.embeddings.create(model=EMBED_MODEL, input=batch)
             all_embeddings.extend([d.embedding for d in resp.data])
         except Exception as e:
-            print(f"⚠️ Error embedding batch {i}: {e}")
+            print(f"Warning: Error embedding batch {i}: {e}")
             trimmed = [t[:4000] for t in batch]
             try:
                 resp = client.embeddings.create(model=EMBED_MODEL, input=trimmed)
                 all_embeddings.extend([d.embedding for d in resp.data])
             except Exception as e2:
-                print(f"⚠️ Skipping batch {i} after second failure: {e2}")
+                print(f"Warning: Skipping batch {i} after second failure: {e2}")
     return all_embeddings
 
 
@@ -156,7 +156,7 @@ def cosine_similarity(a: List[float], b: List[float]) -> float:
 def load_knowledge_base() -> None:
     global kb_chunks, kb_embeddings
     if not os.path.exists(KNOWLEDGE_FILE):
-        print(f"⚠️ Knowledge file not found at {KNOWLEDGE_FILE}")
+        print(f"Warning: Knowledge file not found at {KNOWLEDGE_FILE}")
         kb_chunks = []
         kb_embeddings = []
         return
@@ -167,7 +167,7 @@ def load_knowledge_base() -> None:
     raw_chunks = [p.strip()[:4000] for p in text.split("\n\n") if p.strip()]
     kb_chunks = raw_chunks
     kb_embeddings = embed_texts(kb_chunks)
-    print(f"✅ Loaded {len(kb_chunks)} knowledge chunks for RAG.")
+    print(f"Loaded {len(kb_chunks)} knowledge chunks for RAG.")
 
 
 def retrieve_relevant_chunks(query: str, k: int = 4) -> str:
@@ -228,7 +228,7 @@ def route_intent(user_message: str, language_label: str) -> Dict[str, Any]:
         data = json.loads(raw)
         return data
     except Exception as e:
-        print("⚠️ Router error:", e)
+        print("Warning: Router error:", e)
         return {"intent": "other", "needs_escalation": False, "brief_reason": "fallback"}
 
 
@@ -304,7 +304,7 @@ Use the internal billing guide below if relevant:
         )
         reply = completion.choices[0].message.content.strip()
     except Exception as e:
-        print("⚠️ OpenAI error:", e)
+        print("Warning: OpenAI error:", e)
         reply = "Sorry, I had trouble reaching the assistant service. Please try again."
 
     return ChatResponse(reply=reply)
